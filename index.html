@@ -485,6 +485,11 @@ $('view').appendChild(bar);
 const ketEF=document.createElement('div');ketEF.style.cssText='flex-basis:100%;text-align:center;font:600 12px system-ui;color:#fff';
 const KET=['Aman, belum merusak','Genteng mulai ngapung','Pohon setengah gundul','Genteng ngapung, pohon gundul','Tembok roboh','Rumah ngapung'];
 bar.appendChild(ketEF);
+// tanda X: tutup panel; muncul lagi kalau menambah tornado baru
+let tutupEF=false,jumlahT=0;
+const silang=document.createElement('span');silang.textContent='✕';silang.setAttribute('role','button');silang.setAttribute('aria-label','Tutup skala EF');
+silang.style.cssText='padding:6px 10px;border-radius:6px;background:#c62828;color:#fff;font:700 13px system-ui;cursor:pointer';
+silang.onclick=()=>{tutupEF=true;bar.style.display='none'};bar.insertBefore(silang,ketEF);
 function aksi(o,j){
  if(j==='daun')return ef>=3||(ef===2&&o.scale.x<=1.01)?'terbang':null;
  if(j==='atap'){if(ef===4)return'terbang';if(ef===1)return blocks.some(m=>m.userData.hancur&&m.userData.hancur.j==='atap'&&m.position.distanceTo(o.position)<18)?null:'apung';return ef===3||ef===5?'apung':null}
@@ -515,7 +520,7 @@ function rusak(dt){const badai=blocks.filter(o=>o.userData.tornado);
   else if(h.a==='jatuh')o.position.y=Math.max(Math.min(h.pos.y,o.scale.y),h.pos.y-15*h.t*h.t);
   else if(h.t<3){o.position.x+=h.vx*dt;o.position.z+=h.vz*dt;o.position.y+=(6+h.t*6)*dt;o.rotation.x+=3*dt;o.rotation.z+=2*dt}
   else o.visible=false}}
-function alam(dt){const ada=blocks.some(o=>o.userData.tornado);bar.style.display=ada?'flex':'none';
+function alam(dt){const jt=blocks.filter(o=>o.userData.tornado).length;if(jt>jumlahT)tutupEF=false;jumlahT=jt;bar.style.display=jt&&!tutupEF?'flex':'none';
  const teks='Skala EF'+ef+': '+KET[ef];if(ketEF.textContent!==teks)ketEF.textContent=teks;rusak(dt);apungNpc(dt);lebarT+=(LEBAR[ef]-lebarT)*Math.min(1,dt*3);const t=performance.now()/1000;for(const o of blocks){const u=o.userData;if(!u.asap)continue;const s=o.scale;
  // berkeliling di sekitar titik asalnya; diam selama dipilih
  if(!u.pusat||o===sel||group.includes(o))u.pusat=o.position.clone();
